@@ -253,7 +253,133 @@ if "topic_prefill" in st.session_state and isinstance(st.session_state["topic_pr
 
 # Storage for latest run
 if "last_out" not in st.session_state:
-    st.session_state["last_out"] = None
+    st.session_state["last_out"] = {
+        "plan": {
+            "blog_title": "Building an Autonomous Blog Writing Agent with LangGraph and Gemini",
+            "audience": "Developers and AI Researchers",
+            "tone": "Informative, Technical, and Engaging",
+            "blog_kind": "explainer",
+            "constraints": [
+                "Use clear headings and code blocks",
+                "Provide structural diagram of the graph",
+                "Include code snippets for routing and orchestration"
+            ],
+            "tasks": [
+                {
+                    "id": 1,
+                    "title": "Introduction to Multi-Agent Systems in Tech Writing",
+                    "goal": "Explain how multi-agent workflows automate content generation.",
+                    "bullets": [
+                        "Define agentic design patterns vs standard prompts.",
+                        "Introduce the blog writing use case.",
+                        "List the tools and libraries used: LangGraph and Gemini."
+                    ],
+                    "target_words": 150,
+                    "tags": ["agents", "intro"],
+                    "requires_research": False,
+                    "requires_citations": False,
+                    "requires_code": False
+                },
+                {
+                    "id": 2,
+                    "title": "Designing the Router and Research Nodes",
+                    "goal": "Detail the first stage of the LangGraph state machine.",
+                    "bullets": [
+                        "Explain the router node role (closed_book vs hybrid/open_book).",
+                        "Explain the research node integration (Tavily search tool).",
+                        "Show conditional routing logic based on user input."
+                    ],
+                    "target_words": 200,
+                    "tags": ["router", "research"],
+                    "requires_research": True,
+                    "requires_citations": True,
+                    "requires_code": True
+                },
+                {
+                    "id": 3,
+                    "title": "The Orchestrator-Worker Pattern",
+                    "goal": "Explain how the outline is divided into parallel writing tasks.",
+                    "bullets": [
+                        "Describe the orchestrator node dividing the outline into tasks.",
+                        "Show how workers run in parallel using LangGraph Send.",
+                        "Explain how this design prevents context overflow and improves style."
+                    ],
+                    "target_words": 250,
+                    "tags": ["orchestration", "parallelism"],
+                    "requires_research": False,
+                    "requires_citations": False,
+                    "requires_code": True
+                },
+                {
+                    "id": 4,
+                    "title": "Reducer Node and Image Placement",
+                    "goal": "Describe content merging and multimodal image generation.",
+                    "bullets": [
+                        "Show how sections are gathered and reassembled by the reducer.",
+                        "Detail the decide_images node planning image placeholders.",
+                        "Describe image generation via Gemini's multimodal capabilities."
+                    ],
+                    "target_words": 200,
+                    "tags": ["reducer", "multimodal"],
+                    "requires_research": False,
+                    "requires_citations": False,
+                    "requires_code": True
+                }
+            ]
+        },
+        "evidence": [
+            {
+                "title": "LangGraph: Building Agentic Workflows with Graphs",
+                "url": "https://langchain-ai.github.io/langgraph/",
+                "published_at": "2026-01-10",
+                "source": "LangChain Blog",
+                "snippet": "LangGraph is a library for building stateful, multi-actor applications with LLMs, used to model agent loops and parallel workflows."
+            },
+            {
+                "title": "Gemini 2.5 Flash: Next-Gen Multimodal Reasoning",
+                "url": "https://ai.google.dev/models/gemini",
+                "published_at": "2026-03-15",
+                "source": "Google DeepMind",
+                "snippet": "Gemini 2.5 Flash offers extremely fast inference, deep multimodal capabilities (text, images, video), and native structured JSON output."
+            }
+        ],
+        "image_specs": [
+            {
+                "placeholder": "[[IMAGE_1]]",
+                "filename": "langgraph_workflow.png",
+                "alt": "LangGraph Workflow Diagram",
+                "caption": "Figure 1: Complete StateGraph flow of the Blog Writing Agent."
+            }
+        ],
+        "final": """# Building an Autonomous Blog Writing Agent with LangGraph and Gemini
+
+In the evolving landscape of AI development, autonomous agents are shifting from simple chat interfaces to complex, multi-step workflows. This article details the design and implementation of a professional **Blog Writing Agent** built with LangGraph and Google's Gemini 2.5 Flash.
+
+## 1. Introduction to Multi-Agent Systems in Tech Writing
+Standard content generation often relies on one-shot prompts which fail to produce consistent, high-quality, long-form technical blogs. By using a multi-agent system, we can break down the writing process into distinct, specialized stages: routing, research, outline planning, section drafting, and final consolidation.
+
+## 2. Designing the Router and Research Nodes
+The workflow begins at the **Router** node, which determines whether the user's topic requires active web research. Evergreen topics are routed to "closed_book" mode, while volatile topics trigger "hybrid" or "open_book" modes that formulate search queries. The **Research** node uses Tavily Search API to collect factual evidence.
+
+![LangGraph Workflow Diagram](images/langgraph_workflow.png)
+*Figure 1: Complete StateGraph flow of the Blog Writing Agent.*
+
+## 3. The Orchestrator-Worker Pattern
+Once search evidence is synthesized, the **Orchestrator** generates an outline plan containing a series of structured tasks. Each task represents a blog section. The orchestrator triggers parallel **Worker** agents to write these sections independently. This divide-and-conquer pattern keeps context windows small and prevents the model from losing focus.
+
+## 4. Reducer Node and Image Placement
+Finally, the **Reducer** merges the written sections, plans visual placeholders (`[[IMAGE_1]]`), and calls the multimodal Gemini engine to generate relevant illustrations and save them under the `images/` directory.
+"""
+    }
+    st.session_state["logs"] = [
+        "[updates] {\"router\": {\"needs_research\": true, \"mode\": \"hybrid\", \"queries\": [\"LangGraph multi agent workflows\", \"Gemini 2.5 Flash capabilities\"]}}",
+        "[updates] {\"research\": {\"evidence\": [{\"title\": \"LangGraph: Building Agentic Workflows...\", \"url\": \"https://langchain-ai.github.io/langgraph/\"}]}}",
+        "[updates] {\"orchestrator\": {\"plan\": {\"blog_title\": \"Building an Autonomous Blog Writing Agent...\", \"tasks\": [...]}}}",
+        "[updates] {\"worker\": {\"sections\": [[1, \"## 1. Introduction...\"], [2, \"## 2. Designing...\"], [3, \"## 3. The Orchestrator...\"], [4, \"## 4. Reducer...\"]]}}",
+        "[updates] {\"reducer\": {\"merged_md\": \"# Building an Autonomous...\", \"image_specs\": [{\"placeholder\": \"[[IMAGE_1]]\", \"filename\": \"langgraph_workflow.png\"}]}}",
+        "[final] received final state"
+    ]
+
 
 # Layout
 tab_plan, tab_evidence, tab_preview, tab_images, tab_logs = st.tabs(
